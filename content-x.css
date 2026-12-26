@@ -1,0 +1,420 @@
+/* X to Messenger — Native-feeling Share Menu Item, Modal & Toast */
+
+.xtm-menuitem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  user-select: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  color: inherit;
+  transition: background-color 0.15s ease;
+  outline: none;
+}
+
+.xtm-menuitem:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.xtm-menuitem-icon {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Backdrop & Modal (Matches Facebook's "Send in Messenger" dark card) */
+.xtm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483640;
+  background: rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: xtmFadeIn 0.14s ease-out;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+@keyframes xtmFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes xtmPopIn {
+  from { opacity: 0; transform: scale(0.95) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.xtm-modal {
+  width: 100%;
+  max-width: 460px;
+  background: #242526;
+  color: #e4e6eb;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  animation: xtmPopIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.xtm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.xtm-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.xtm-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: #e4e6eb;
+  margin: 0;
+  letter-spacing: -0.2px;
+}
+
+.xtm-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.xtm-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e4e6eb;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.xtm-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.xtm-icon-btn:active {
+  transform: scale(0.93);
+}
+
+.xtm-search-wrap {
+  padding: 12px 18px 4px;
+}
+
+.xtm-search {
+  width: 100%;
+  box-sizing: border-box;
+  background: #3a3b3c;
+  color: #e4e6eb;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  padding: 9px 14px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.xtm-search::placeholder {
+  color: #b0b3b8;
+}
+
+.xtm-search:focus {
+  border-color: #0099ff;
+}
+
+/* Contacts Grid (4 per row like Facebook's "Send in Messenger") */
+.xtm-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 8px;
+  padding: 16px 14px 18px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.xtm-grid::-webkit-scrollbar {
+  width: 6px;
+}
+
+.xtm-grid::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 99px;
+}
+
+.xtm-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: #e4e6eb;
+  cursor: pointer;
+  transition: background-color 0.14s ease, transform 0.12s ease;
+  position: relative;
+}
+
+.xtm-contact:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.xtm-contact:active {
+  transform: scale(0.95);
+}
+
+.xtm-avatar-wrap {
+  width: 62px;
+  height: 62px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.xtm-avatar {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #3a3b3c;
+  display: block;
+  border: 2px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Dual overlapping avatar for group chats (like العائله البائسة) */
+.xtm-avatar-group {
+  width: 62px;
+  height: 62px;
+  position: relative;
+}
+
+.xtm-avatar-group img:first-child {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: 2px solid #242526;
+  background: #3a3b3c;
+}
+
+.xtm-avatar-group img:last-child {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  border: 2px solid #242526;
+  background: #3a3b3c;
+}
+
+.xtm-avatar-fallback {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #4e4f50;
+  color: #e4e6eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.xtm-pin-badge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0084ff;
+  color: #fff;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #242526;
+}
+
+.xtm-contact-name {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #e4e6eb;
+  text-align: center;
+  width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+/* Empty State */
+.xtm-empty {
+  padding: 28px 20px 30px;
+  text-align: center;
+  direction: rtl;
+}
+
+.xtm-empty-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: #e4e6eb;
+}
+
+.xtm-empty-desc {
+  font-size: 13px;
+  color: #b0b3b8;
+  margin: 0 0 18px;
+  line-height: 1.5;
+}
+
+.xtm-primary-btn {
+  background: linear-gradient(135deg, #00b2ff, #a033ff);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.12s ease;
+}
+
+.xtm-primary-btn:hover {
+  opacity: 0.92;
+}
+
+.xtm-primary-btn:active {
+  transform: scale(0.97);
+}
+
+.xtm-note-wrap {
+  padding: 0 14px 12px;
+}
+
+.xtm-note-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: #3a3b3c;
+  color: #e4e6eb;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  resize: none;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.xtm-note-input::placeholder {
+  color: #b0b3b8;
+}
+
+.xtm-note-input:focus {
+  border-color: #0099ff;
+}
+
+.xtm-footer {
+  padding: 10px 16px;
+  background: rgba(0, 0, 0, 0.22);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: #b0b3b8;
+}
+
+.xtm-tweet-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: ltr;
+  flex: 1;
+}
+
+/* Floating Toast Notification */
+.xtm-toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 2147483645;
+  background: #1d1f23;
+  color: #f5f6f7;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 11px 20px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+  direction: rtl;
+}
+
+.xtm-toast.xtm-toast-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.xtm-toast.xtm-toast-success {
+  border-color: rgba(0, 200, 117, 0.45);
+  background: #102a1e;
+  color: #d7fbe8;
+}
+
+.xtm-toast.xtm-toast-error {
+  border-color: rgba(244, 67, 54, 0.5);
+  background: #2e1517;
+  color: #ffd8d6;
+}
+
+.xtm-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #00b2ff;
+  border-radius: 50%;
+  animation: xtmSpin 0.7s linear infinite;
+}
+
+@keyframes xtmSpin {
+  to { transform: rotate(360deg); }
+}

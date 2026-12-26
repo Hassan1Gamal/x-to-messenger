@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X to Messenger</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="Logo" class="logo" />
+        <div>
+          <h1>X to Messenger</h1>
+          <p class="subtitle" id="syncStatus">جاري التحميل...</p>
+        </div>
+      </div>
+      <button id="syncBtn" class="btn-primary" title="افتح ماسنجر لتحديث الشاتات">
+        ↻ تحديث الشاتات
+      </button>
+    </header>
+
+    <section class="setting-row">
+      <div class="setting-info">
+        <span class="setting-title">إرسال أوتوماتيك في الخلفية (1-Click)</span>
+        <span class="setting-desc">يبعت التويتة ويقفل التاب أوتوماتيك من غير ما تسيب تويتر</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoSendToggle" checked />
+        <span class="slider"></span>
+      </label>
+    </section>
+
+    <section class="manual-add">
+      <button id="toggleAddBtn" class="btn-ghost">+ إضافة شات يدوي</button>
+      <form id="manualForm" class="manual-form hidden">
+        <input type="text" id="manualName" placeholder="الاسم (مثال: Fatma Gamal)" required />
+        <input type="url" id="manualUrl" placeholder="رابط الشات (facebook.com/messages/t/...)" dir="ltr" required />
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">إضافة</button>
+          <button type="button" id="cancelAddBtn" class="btn-ghost">إلغاء</button>
+        </div>
+        <p id="formError" class="form-error hidden"></p>
+      </form>
+    </section>
+
+    <section class="list-section">
+      <div class="list-header">
+        <span>الشاتات المحفوظة (<strong id="chatCount">0</strong>)</span>
+        <span class="hint">★ = يظهر أول واحد في تويتر</span>
+      </div>
+      <div id="contactsList" class="contacts-list"></div>
+    </section>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
