@@ -4,7 +4,8 @@
 // Tier 3 (Fallback): Only if NO facebook.com tab is open anywhere, use a temporary background tab.
 
 const DEFAULT_SETTINGS = {
-  autoSend: true
+  autoSend: true,
+  showQuickBar: true
 };
 
 async function getPendingJobs() {
@@ -168,6 +169,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             sendResponse({ ok: false, error: 'بيانات التويتة أو الشات ناقصة' });
             break;
           }
+
+          // Track send frequency in the background so most-sent contacts appear next to Share
+          chrome.storage.local.get('sendCounts', (res) => {
+            const counts = res?.sendCounts || {};
+            counts[contact.id] = (counts[contact.id] || 0) + 1;
+            chrome.storage.local.set({ sendCounts: counts });
+          });
 
           const { settings = DEFAULT_SETTINGS } = await chrome.storage.local.get('settings');
           const autoSend = settings.autoSend !== false;

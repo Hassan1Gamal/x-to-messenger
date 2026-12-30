@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "X to Messenger — Quick Share",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "ابعت تويتات X مباشرة لشاتات ماسنجر فيسبوك بضغطة واحدة من غير فتح تاب جديدة.",
   "permissions": [
     "storage",

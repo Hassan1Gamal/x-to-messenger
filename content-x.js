@@ -21,15 +21,33 @@
   let toastEl = null;
   let toastHideTimer = null;
   let cachedContacts = null;
+  let cachedSendCounts = {};
+  let showQuickBar = true;
+  let quickBarRaf = null;
 
-  // Pre-load contacts into memory so the picker opens in 0ms
-  chrome.storage.local.get('contacts', (res) => {
+  // Pre-load contacts, send frequency, and settings into memory
+  chrome.storage.local.get(['contacts', 'sendCounts', 'settings'], (res) => {
     if (Array.isArray(res?.contacts)) cachedContacts = res.contacts;
+    if (res?.sendCounts && typeof res.sendCounts === 'object') cachedSendCounts = res.sendCounts;
+    showQuickBar = res?.settings?.showQuickBar !== false;
+    scheduleQuickBarScan(true);
   });
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.contacts) {
+    if (area !== 'local') return;
+    let shouldRefresh = false;
+    if (changes.contacts) {
       cachedContacts = changes.contacts.newValue || [];
+      shouldRefresh = true;
     }
+    if (changes.sendCounts) {
+      cachedSendCounts = changes.sendCounts.newValue || {};
+      shouldRefresh = true;
+    }
+    if (changes.settings) {
+      showQuickBar = changes.settings.newValue?.showQuickBar !== false;
+      shouldRefresh = true;
+    }
+    if (shouldRefresh) scheduleQuickBarScan(true);
   });
 
   function normalizeTweetUrl(rawUrl) {
@@ -514,7 +532,128 @@
     copyLinkItem.insertAdjacentElement('afterend', btn);
   }
 
+  // ---------- Inline Quick-Send Bar (Top Frequent Contacts right next to Share) ----------
+  function getTopQuickContacts(limit = 3) {
+    if (!Array.isArray(cachedContacts) || cachedContacts.length === 0) return [];
+    const indexed = cachedContacts.map((c, idx) => ({
+      contact: c,
+      count: cachedSendCounts[c.id] || 0,
+      idx
+    }));
+    indexed.sort((a, b) => {
+      if (b.count !== a.count) return b.count - a.count;
+      if (a.contact.pinned && !b.contact.pinned) return -1;
+      if (!a.contact.pinned && b.contact.pinned) return 1;
+      return a.idx - b.idx;
+    });
+    return indexed.slice(0, limit).map((x) => x.contact);
+  }
+
+  function buildQuickBar(article, topContacts) {
+    const bar = document.createElement('div');
+    bar.className = 'xtm-quick-bar';
+    bar.setAttribute('data-xtm-quickbar', '1');
+
+    for (const contact of topContacts) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'xtm-quick-btn';
+      btn.setAttribute('data-tooltip', contact.name);
+      btn.setAttribute('aria-label', `Send in Messenger to ${contact.name}`);
+
+      const avatarUrl = (contact.avatars || []).find(Boolean);
+      if (avatarUrl) {
+        const img = document.createElement('img');
+        img.src = avatarUrl;
+        img.alt = contact.name;
+        img.referrerPolicy = 'no-referrer';
+        img.onerror = () => {
+          img.remove();
+          btn.textContent = (contact.name || '?').trim().charAt(0).toUpperCase();
+        };
+        btn.appendChild(img);
+      } else {
+        btn.textContent = (contact.name || '?').trim().charAt(0).toUpperCase();
+      }
+
+      const quickSend = async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') {
+          e.stopImmediatePropagation();
+        }
+        const tweetUrl = extractTweetUrlFromContainer(article) || normalizeTweetUrl(location.href);
+        if (!tweetUrl) {
+          showToast('⚠️ معرفتش أجيب رابط التويتة', 'error', 2800);
+          return;
+        }
+        btn.classList.add('xtm-quick-sent');
+        setTimeout(() => btn.classList.remove('xtm-quick-sent'), 900);
+
+        const jobId = `job_${Date.now()}`;
+        showToast(`جاري الإرسال لـ ${contact.name}...`, 'loading', 0);
+        try {
+          const resp = await chrome.runtime.sendMessage({
+            type: 'SEND_TWEET',
+            tweetUrl,
+            contact,
+            jobId
+          });
+          if (!resp?.ok) {
+            showToast(`⚠️ ${resp?.error || 'فشل الإرسال'}`, 'error', 3800);
+          }
+        } catch (_) {
+          showToast('⚠️ اعمل Refresh (F5) للصفحة بعد تحديث الإضافة', 'error', 4000);
+        }
+      };
+
+      btn.addEventListener('click', quickSend, true);
+      bar.appendChild(btn);
+    }
+
+    return bar;
+  }
+
+  function injectQuickBars(forceRebuild = false) {
+    if (forceRebuild) {
+      document.querySelectorAll('.xtm-quick-bar').forEach((el) => el.remove());
+    }
+    if (!showQuickBar) return;
+
+    const topContacts = getTopQuickContacts(3);
+    if (topContacts.length === 0) return;
+
+    const articles = document.querySelectorAll('article');
+    for (const article of articles) {
+      if (article.querySelector('.xtm-quick-bar')) continue;
+      const shareBtn = article.querySelector(
+        'button[aria-label="Share"], button[aria-label="Share post"], button[aria-label*="مشاركة"]'
+      );
+      if (!shareBtn) continue;
+
+      const bar = buildQuickBar(article, topContacts);
+      shareBtn.insertAdjacentElement('afterend', bar);
+    }
+  }
+
+  function scheduleQuickBarScan(forceRebuild = false) {
+    if (forceRebuild) {
+      if (quickBarRaf) cancelAnimationFrame(quickBarRaf);
+      quickBarRaf = requestAnimationFrame(() => {
+        quickBarRaf = null;
+        injectQuickBars(true);
+      });
+      return;
+    }
+    if (quickBarRaf) return;
+    quickBarRaf = requestAnimationFrame(() => {
+      quickBarRaf = null;
+      injectQuickBars(false);
+    });
+  }
+
   const observer = new MutationObserver((mutations) => {
+    let sawArticle = false;
     for (const m of mutations) {
       for (const node of m.addedNodes) {
         if (!(node instanceof HTMLElement)) continue;
@@ -524,11 +663,16 @@
           const menus = node.querySelectorAll?.('[role="menu"]');
           if (menus) menus.forEach(tryInjectIntoMenu);
         }
+        if (node.tagName === 'ARTICLE' || node.querySelector?.('article')) {
+          sawArticle = true;
+        }
       }
     }
+    if (sawArticle) scheduleQuickBarScan(false);
   });
 
   observer.observe(document.body, { childList: true, subtree: true });
+  scheduleQuickBarScan(false);
 
   // Eagerly pre-warm hidden Messenger iframe on any open facebook.com tab as soon as X loads
   setTimeout(() => {

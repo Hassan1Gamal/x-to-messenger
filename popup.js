@@ -3,12 +3,13 @@
 let state = {
   contacts: [],
   lastSyncAt: null,
-  settings: { autoSend: true }
+  settings: { autoSend: true, showQuickBar: true }
 };
 
 const syncStatusEl = document.getElementById('syncStatus');
 const syncBtn = document.getElementById('syncBtn');
 const autoSendToggle = document.getElementById('autoSendToggle');
+const quickBarToggle = document.getElementById('quickBarToggle');
 const chatCountEl = document.getElementById('chatCount');
 const contactsListEl = document.getElementById('contactsList');
 
@@ -32,6 +33,7 @@ function formatTimeAgo(ts) {
 function render() {
   syncStatusEl.textContent = formatTimeAgo(state.lastSyncAt);
   autoSendToggle.checked = state.settings.autoSend !== false;
+  quickBarToggle.checked = state.settings.showQuickBar !== false;
   chatCountEl.textContent = String(state.contacts.length);
 
   contactsListEl.innerHTML = '';
@@ -140,6 +142,15 @@ autoSendToggle.addEventListener('change', async () => {
   await chrome.runtime.sendMessage({
     type: 'UPDATE_SETTINGS',
     settings: { autoSend }
+  });
+});
+
+quickBarToggle.addEventListener('change', async () => {
+  const showQuickBar = quickBarToggle.checked;
+  state.settings.showQuickBar = showQuickBar;
+  await chrome.runtime.sendMessage({
+    type: 'UPDATE_SETTINGS',
+    settings: { showQuickBar }
   });
 });
 

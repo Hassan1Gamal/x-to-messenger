@@ -4,6 +4,7 @@ A lightweight Chrome/Chromium Extension (Manifest V3) that lets you share posts 
 
 ## Features
 
+- **1-Click Inline Quick-Send Bar:** Shows mini circular avatars of your **top 3 most-messaged contacts** right next to the Share button on every tweet — click an avatar to send immediately without even opening the Share menu (automatically learns who you message most!).
 - **Native Share Menu Integration:** Adds a **Send in Messenger** button right below `Copy link` inside X's Share dropdown.
 - **Messenger-Style Contact Picker:** Displays your Messenger chats with circular avatars, dual overlapping group avatars, search, and pinned favorites (`★`).
 - **Optional Message Box:** Attach a custom note right underneath the tweet link before sending.
